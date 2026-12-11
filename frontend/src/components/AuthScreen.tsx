@@ -69,9 +69,9 @@ export const AuthScreen: React.FC = () => {
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 py-6 lg:py-10">
         <div className="w-full max-w-7xl grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Hero: Neon illustration + Copy + Trust Pillars */}
-          <div className="lg:col-span-7 flex flex-col xl:flex-row items-center xl:items-start gap-6 xl:gap-8 order-2 lg:order-1">
+          <div className="lg:col-span-7 flex flex-col xl:flex-row items-center gap-6 xl:gap-8 order-2 lg:order-1">
             {/* Neon 3D Artwork */}
-            <div className="relative shrink-0 flex items-center justify-center w-48 sm:w-56 xl:w-64">
+            <div className="relative shrink-0 flex items-center justify-center w-60 sm:w-72 xl:w-80">
               <div
                 aria-hidden="true"
                 className="absolute inset-4 rounded-full bg-indigo-500/20 dark:bg-indigo-500/30 blur-2xl"
