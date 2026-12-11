@@ -323,7 +323,7 @@ export const AuthScreen: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      {mode === 'signup' ? 'Create Private Workspace' : 'Sign In'}
+                      {mode === 'signup' ? 'Create Account' : 'Sign In'}
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
