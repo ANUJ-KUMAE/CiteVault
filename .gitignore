@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Builds
+dist/
+build/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Uploaded documents & local DB data
+uploads/
+backend/uploads/
+postgres_data/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+*.log
