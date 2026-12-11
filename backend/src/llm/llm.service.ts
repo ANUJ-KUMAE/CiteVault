@@ -105,10 +105,10 @@ export class LlmService {
     if (provider === 'gemini') {
       const apiKey = this.configService.get<string>('GEMINI_API_KEY')?.trim();
       const chatModel =
-        this.configService.get<string>('GEMINI_CHAT_MODEL') || 'gemini-2.5-flash';
+        this.configService.get<string>('GEMINI_CHAT_MODEL') || 'gemini-3.5-flash';
       const embeddingModel =
         this.configService.get<string>('GEMINI_EMBEDDING_MODEL') ||
-        'text-embedding-004';
+        'gemini-embedding-001';
       return {
         configured: Boolean(apiKey),
         provider,
@@ -409,6 +409,9 @@ export class LlmService {
             requests: batch.map((text) => ({
               model: `models/${model}`,
               content: { parts: [{ text }] },
+              ...(model.startsWith('gemini-embedding')
+                ? { outputDimensionality: EMBEDDING_DIMENSION }
+                : {}),
             })),
           }),
         },
@@ -553,3 +556,4 @@ export class LlmService {
     };
   }
 }
+
