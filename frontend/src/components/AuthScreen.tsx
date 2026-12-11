@@ -26,9 +26,9 @@ export const AuthScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl grid md:grid-cols-2 gap-6 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-        <div className="p-8 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800">
+    <div className="min-h-[100dvh] bg-slate-950 text-slate-100 flex items-center justify-center p-3 sm:p-4">
+      <div className="w-full max-w-4xl grid md:grid-cols-2 gap-0 sm:gap-6 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+        <div className="p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-400/20 text-indigo-300 text-xs font-medium mb-6">
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -73,7 +73,7 @@ export const AuthScreen: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-8 flex flex-col justify-center">
+        <div className="p-6 sm:p-8 flex flex-col justify-center">
           <div className="flex gap-2 p-1 bg-slate-950 rounded-lg border border-slate-800 mb-6">
             <button
               type="button"
@@ -168,3 +168,4 @@ export const AuthScreen: React.FC = () => {
     </div>
   );
 };
+

@@ -33,11 +33,11 @@ export const DocumentInspectorModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-3xl max-h-[85vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-semibold text-white">
+    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+      <div className="w-full max-w-3xl max-h-[92dvh] sm:max-h-[85vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-semibold text-white truncate">
               {inspectedDetail?.title || 'Loading document...'}
             </h3>
             {activeVersion && (
@@ -56,7 +56,7 @@ export const DocumentInspectorModal: React.FC = () => {
           </button>
         </div>
 
-        <div className="px-6 pt-3 border-b border-slate-800 flex gap-4 text-xs font-medium">
+        <div className="px-4 sm:px-6 pt-3 border-b border-slate-800 flex gap-4 text-xs font-medium overflow-x-auto whitespace-nowrap">
           <button
             type="button"
             onClick={() => setTab('overview')}
@@ -92,7 +92,7 @@ export const DocumentInspectorModal: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {loadingDetail ? (
             <p className="text-sm text-slate-400">Loading document details...</p>
           ) : tab === 'overview' && activeVersion ? (
@@ -156,7 +156,7 @@ export const DocumentInspectorModal: React.FC = () => {
                       : 'bg-slate-950/50 border-slate-800 opacity-75'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Layers className="w-4 h-4 text-slate-400" />
                       <span className="text-sm font-semibold text-white">
@@ -222,3 +222,4 @@ export const DocumentInspectorModal: React.FC = () => {
     </div>
   );
 };
+

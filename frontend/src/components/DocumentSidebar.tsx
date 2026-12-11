@@ -8,6 +8,7 @@ import {
   Square,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import {
   clearDocumentAlerts,
@@ -25,7 +26,15 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export const DocumentSidebar: React.FC = () => {
+interface DocumentSidebarProps {
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
+  mobileOpen = false,
+  onCloseMobile,
+}) => {
   const dispatch = useAppDispatch();
   const { items, loading, uploading, error, notice, scopedDocumentIds } =
     useAppSelector((s) => s.documents);
@@ -53,233 +62,261 @@ export const DocumentSidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-80 shrink-0 border-r border-slate-800 bg-slate-900/70 flex flex-col h-full">
-      <div className="p-4 border-b border-slate-800">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Private Vault ({items.length})
-          </h2>
-          {scopedDocumentIds.length > 0 && (
-            <button
-              type="button"
-              onClick={() => dispatch(clearDocumentScope())}
-              className="text-xs text-indigo-400 hover:text-indigo-300"
-            >
-              Clear scope ({scopedDocumentIds.length})
-            </button>
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-slate-950/70 backdrop-blur-xs lg:hidden"
+          onClick={onCloseMobile}
+        />
+      )}
+
+      <aside
+        className={`${
+          mobileOpen ? 'fixed inset-y-0 left-0 z-40 flex' : 'hidden'
+        } lg:static lg:flex w-[86vw] max-w-xs lg:w-72 xl:w-80 shrink-0 border-r border-slate-800 bg-slate-900 lg:bg-slate-900/70 flex-col h-full shadow-2xl lg:shadow-none`}
+      >
+        <div className="p-4 border-b border-slate-800">
+          <div className="flex items-center justify-between mb-3 gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Private Vault ({items.length})
+            </h2>
+            <div className="flex items-center gap-2">
+              {scopedDocumentIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => dispatch(clearDocumentScope())}
+                  className="text-xs text-indigo-400 hover:text-indigo-300"
+                >
+                  Clear scope ({scopedDocumentIds.length})
+                </button>
+              )}
+              {onCloseMobile && (
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  className="lg:hidden p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800"
+                  aria-label="Close document vault"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragActive(true);
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragActive(false);
+              void handleFiles(e.dataTransfer.files);
+            }}
+            onClick={() => mainUploadRef.current?.click()}
+            className={`cursor-pointer rounded-xl border-2 border-dashed p-3.5 sm:p-4 text-center transition ${
+              dragActive
+                ? 'border-indigo-400 bg-indigo-500/10'
+                : 'border-slate-700 hover:border-slate-500 bg-slate-950/50'
+            }`}
+          >
+            <input
+              ref={mainUploadRef}
+              type="file"
+              multiple
+              accept=".pdf,.docx,.csv,.tsv,.md,.markdown,.txt,.json"
+              className="hidden"
+              onChange={(e) => {
+                void handleFiles(e.target.files);
+                e.target.value = '';
+              }}
+            />
+            <input
+              ref={versionUploadRef}
+              type="file"
+              accept=".pdf,.docx,.csv,.tsv,.md,.markdown,.txt,.json"
+              className="hidden"
+              onChange={(e) => void handleVersionFile(e.target.files)}
+            />
+            {uploading ? (
+              <div className="flex items-center justify-center gap-2 text-indigo-300 text-xs font-medium py-1">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Parsing tables & indexing...
+              </div>
+            ) : (
+              <div className="space-y-1">
+                <Upload className="w-5 h-5 mx-auto text-indigo-400" />
+                <p className="text-xs font-medium text-slate-200">
+                  Drop files or tap to upload
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  PDF, DOCX, CSV, MD, TXT • Same name = new version
+                </p>
+              </div>
+            )}
+          </div>
+
+          {notice && (
+            <div className="mt-2.5 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 flex justify-between gap-2">
+              <span>{notice}</span>
+              <button
+                type="button"
+                onClick={() => dispatch(clearDocumentAlerts())}
+                className="text-emerald-400 hover:text-white shrink-0"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          {error && (
+            <div className="mt-2.5 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-300 flex justify-between gap-2">
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={() => dispatch(clearDocumentAlerts())}
+                className="text-rose-400 hover:text-white shrink-0"
+              >
+                ×
+              </button>
+            </div>
           )}
         </div>
 
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragActive(true);
-          }}
-          onDragLeave={() => setDragActive(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragActive(false);
-            void handleFiles(e.dataTransfer.files);
-          }}
-          onClick={() => mainUploadRef.current?.click()}
-          className={`cursor-pointer rounded-xl border-2 border-dashed p-4 text-center transition ${
-            dragActive
-              ? 'border-indigo-400 bg-indigo-500/10'
-              : 'border-slate-700 hover:border-slate-500 bg-slate-950/50'
-          }`}
-        >
-          <input
-            ref={mainUploadRef}
-            type="file"
-            multiple
-            accept=".pdf,.docx,.csv,.tsv,.md,.markdown,.txt,.json"
-            className="hidden"
-            onChange={(e) => {
-              void handleFiles(e.target.files);
-              e.target.value = '';
-            }}
-          />
-          <input
-            ref={versionUploadRef}
-            type="file"
-            accept=".pdf,.docx,.csv,.tsv,.md,.markdown,.txt,.json"
-            className="hidden"
-            onChange={(e) => void handleVersionFile(e.target.files)}
-          />
-          {uploading ? (
-            <div className="flex items-center justify-center gap-2 text-indigo-300 text-xs font-medium py-1">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Parsing tables & indexing...
+        <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+          {loading && items.length === 0 ? (
+            <div className="text-center py-8 text-xs text-slate-500">
+              Loading your documents...
+            </div>
+          ) : items.length === 0 ? (
+            <div className="text-center py-10 px-4 text-xs text-slate-500 leading-relaxed">
+              No documents yet. Upload contracts, policies, or table-heavy PDFs to start asking grounded questions.
             </div>
           ) : (
-            <div className="space-y-1">
-              <Upload className="w-5 h-5 mx-auto text-indigo-400" />
-              <p className="text-xs font-medium text-slate-200">
-                Drop files or click to upload
-              </p>
-              <p className="text-[11px] text-slate-500">
-                PDF, DOCX, CSV, MD, TXT • Same name = new version
-              </p>
-            </div>
-          )}
-        </div>
+            items.map((doc) => {
+              const isScoped = scopedDocumentIds.includes(doc.id);
+              const confirmingDelete = confirmDeleteId === doc.id;
 
-        {notice && (
-          <div className="mt-2.5 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 flex justify-between gap-2">
-            <span>{notice}</span>
-            <button
-              type="button"
-              onClick={() => dispatch(clearDocumentAlerts())}
-              className="text-emerald-400 hover:text-white shrink-0"
-            >
-              ×
-            </button>
-          </div>
-        )}
+              return (
+                <div
+                  key={doc.id}
+                  className={`rounded-xl border p-3 transition ${
+                    isScoped
+                      ? 'bg-indigo-950/30 border-indigo-500/50'
+                      : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    <button
+                      type="button"
+                      title="Filter chat to selected documents"
+                      onClick={() => dispatch(toggleDocumentScope(doc.id))}
+                      className="mt-0.5 text-slate-400 hover:text-indigo-400 shrink-0"
+                    >
+                      {isScoped ? (
+                        <CheckSquare className="w-4 h-4 text-indigo-400" />
+                      ) : (
+                        <Square className="w-4 h-4" />
+                      )}
+                    </button>
 
-        {error && (
-          <div className="mt-2.5 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-300 flex justify-between gap-2">
-            <span>{error}</span>
-            <button
-              type="button"
-              onClick={() => dispatch(clearDocumentAlerts())}
-              className="text-rose-400 hover:text-white shrink-0"
-            >
-              ×
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
-        {loading && items.length === 0 ? (
-          <div className="text-center py-8 text-xs text-slate-500">
-            Loading your documents...
-          </div>
-        ) : items.length === 0 ? (
-          <div className="text-center py-10 px-4 text-xs text-slate-500 leading-relaxed">
-            No documents yet. Upload contracts, policies, or table-heavy PDFs to start asking grounded questions.
-          </div>
-        ) : (
-          items.map((doc) => {
-            const isScoped = scopedDocumentIds.includes(doc.id);
-            const confirmingDelete = confirmDeleteId === doc.id;
-
-            return (
-              <div
-                key={doc.id}
-                className={`rounded-xl border p-3 transition ${
-                  isScoped
-                    ? 'bg-indigo-950/30 border-indigo-500/50'
-                    : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-start gap-2">
-                  <button
-                    type="button"
-                    title="Filter chat to selected documents"
-                    onClick={() => dispatch(toggleDocumentScope(doc.id))}
-                    className="mt-0.5 text-slate-400 hover:text-indigo-400 shrink-0"
-                  >
-                    {isScoped ? (
-                      <CheckSquare className="w-4 h-4 text-indigo-400" />
-                    ) : (
-                      <Square className="w-4 h-4" />
-                    )}
-                  </button>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <p
-                        className="text-xs font-semibold text-slate-100 truncate"
-                        title={doc.title}
-                      >
-                        {doc.title}
-                      </p>
-                    </div>
-
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-medium">
-                        v{doc.versionNumber} active
-                      </span>
-                      <span>{doc.pageCount}p</span>
-                      <span>•</span>
-                      <span>{doc.chunkCount} chunks</span>
-                      <span>•</span>
-                      <span>{formatBytes(doc.fileSize)}</span>
-                    </div>
-
-                    {doc.summary && (
-                      <p className="mt-2 text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
-                        {doc.summary}
-                      </p>
-                    )}
-
-                    {confirmingDelete ? (
-                      <div className="mt-2.5 p-2 rounded-lg bg-rose-950/50 border border-rose-500/40 text-[11px] space-y-2">
-                        <p className="text-rose-200">
-                          Permanently delete file, all versions, vectors & citations?
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <p
+                          className="text-xs font-semibold text-slate-100 truncate"
+                          title={doc.title}
+                        >
+                          {doc.title}
                         </p>
-                        <div className="flex gap-2">
+                      </div>
+
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-medium">
+                          v{doc.versionNumber} active
+                        </span>
+                        <span>{doc.pageCount}p</span>
+                        <span>•</span>
+                        <span>{doc.chunkCount} chunks</span>
+                        <span>•</span>
+                        <span>{formatBytes(doc.fileSize)}</span>
+                      </div>
+
+                      {doc.summary && (
+                        <p className="mt-2 text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                          {doc.summary}
+                        </p>
+                      )}
+
+                      {confirmingDelete ? (
+                        <div className="mt-2.5 p-2 rounded-lg bg-rose-950/50 border border-rose-500/40 text-[11px] space-y-2">
+                          <p className="text-rose-200">
+                            Permanently delete file, all versions, vectors &amp; citations?
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void dispatch(hardDeleteDocument(doc.id));
+                                setConfirmDeleteId(null);
+                              }}
+                              className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-medium"
+                            >
+                              Yes, Delete Forever
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => {
-                              void dispatch(hardDeleteDocument(doc.id));
-                              setConfirmDeleteId(null);
+                              void dispatch(fetchDocumentDetail(doc.id));
+                              onCloseMobile?.();
                             }}
-                            className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-medium"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition"
                           >
-                            Yes, Delete Forever
+                            <Eye className="w-3 h-3" />
+                            Inspect
                           </button>
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                            onClick={() => {
+                              setVersionTargetId(doc.id);
+                              versionUploadRef.current?.click();
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition"
+                            title="Upload a newer version (deactivates previous)"
                           >
-                            Cancel
+                            <History className="w-3 h-3" />
+                            New v{doc.versionNumber + 1}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(doc.id)}
+                            className="ml-auto p-1 rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                            title="Permanently delete document"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                      </div>
-                    ) : (
-                      <div className="mt-2.5 flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => dispatch(fetchDocumentDetail(doc.id))}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition"
-                        >
-                          <Eye className="w-3 h-3" />
-                          Inspect
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setVersionTargetId(doc.id);
-                            versionUploadRef.current?.click();
-                          }}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition"
-                          title="Upload a newer version (deactivates previous)"
-                        >
-                          <History className="w-3 h-3" />
-                          New v{doc.versionNumber + 1}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(doc.id)}
-                          className="ml-auto p-1 rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
-                          title="Permanently delete document"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </aside>
+              );
+            })
+          )}
+        </div>
+      </aside>
+    </>
   );
 };
