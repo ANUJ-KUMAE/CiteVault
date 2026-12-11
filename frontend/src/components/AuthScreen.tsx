@@ -10,44 +10,11 @@ import {
   ShieldCheck,
   Sparkles,
   User as UserIcon,
-  X,
 } from 'lucide-react';
 import neonIllustration from '../assets/Neon.png';
 import { clearAuthError, login, signup } from '../store/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/store';
 import { ThemeToggle } from './ThemeToggle';
-
-type InfoTopic = 'features' | 'how' | 'security' | null;
-
-const TOPIC_CONTENT: Record<
-  Exclude<InfoTopic, null>,
-  { title: string; bullets: string[] }
-> = {
-  features: {
-    title: 'Core Capabilities',
-    bullets: [
-      'Upload PDF, DOCX, CSV, TSV, Markdown, TXT, and JSON files into your private vault.',
-      'Table-aware parsing keeps rows and headers intact inside Markdown tables.',
-      'Interactive Bar, Line, and Pie charts generated strictly from retrieved document numbers.',
-    ],
-  },
-  how: {
-    title: 'How CiteVault Works',
-    bullets: [
-      'Hybrid Retrieval fuses semantic vector similarity, PostgreSQL full-text search, and exact SKU/ID matching via Reciprocal Rank Fusion.',
-      'Every answer carries clickable [1], [2] citations pointing to the exact document, active version, and page.',
-      'If supporting evidence is missing, CiteVault abstains instead of guessing.',
-    ],
-  },
-  security: {
-    title: 'Privacy & Version Safety',
-    bullets: [
-      'Strict per-user isolation: every query and stored file path is scoped to your verified JWT.',
-      'Uploading a newer version automatically deactivates older versions so stale clauses never leak.',
-      'Permanent delete removes disk files, database chunks/vectors, and scrubs past citation snippets.',
-    ],
-  },
-};
 
 export const AuthScreen: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -57,7 +24,6 @@ export const AuthScreen: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [activeTopic, setActiveTopic] = useState<InfoTopic>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,39 +53,13 @@ export const AuthScreen: React.FC = () => {
 
       {/* Top Navigation */}
       <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-8">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-600/30">
-              <ShieldCheck className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-bold text-base tracking-tight text-slate-900 dark:text-white">
-              CiteVault
-            </span>
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-600/30">
+            <ShieldCheck className="w-4 h-4 text-white" />
           </div>
-
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <button
-              type="button"
-              onClick={() => setActiveTopic('features')}
-              className="hover:text-indigo-600 dark:hover:text-white transition"
-            >
-              Features
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTopic('how')}
-              className="hover:text-indigo-600 dark:hover:text-white transition"
-            >
-              How it Works
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTopic('security')}
-              className="hover:text-indigo-600 dark:hover:text-white transition"
-            >
-              Security
-            </button>
-          </nav>
+          <span className="font-bold text-base tracking-tight text-slate-900 dark:text-white">
+            CiteVault
+          </span>
         </div>
 
         <ThemeToggle />
@@ -355,37 +295,6 @@ export const AuthScreen: React.FC = () => {
           </div>
         </div>
       </main>
-
-      {/* Info modal for top nav links */}
-      {activeTopic && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setActiveTopic(null)}
-        >
-          <div
-            className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                {TOPIC_CONTENT[activeTopic].title}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setActiveTopic(null)}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4">
-              {TOPIC_CONTENT[activeTopic].bullets.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
