@@ -3,19 +3,17 @@ import {
   AlertTriangle,
   CheckCircle2,
   FolderOpen,
+  History,
   Loader2,
   MessageSquarePlus,
   Send,
   ShieldAlert,
   Sparkles,
-  Trash2,
 } from 'lucide-react';
 import {
   askQuestion,
   clearChatError,
   createConversation,
-  deleteConversation,
-  selectConversation,
   setActiveCitation,
 } from '../store/chatSlice';
 import { useAppDispatch, useAppSelector } from '../store/store';
@@ -24,9 +22,13 @@ import { MarkdownContent } from './MarkdownContent';
 
 interface ChatPanelProps {
   onOpenVault?: () => void;
+  onOpenHistory?: () => void;
 }
 
-export const ChatPanel: React.FC<ChatPanelProps> = ({ onOpenVault }) => {
+export const ChatPanel: React.FC<ChatPanelProps> = ({
+  onOpenVault,
+  onOpenHistory,
+}) => {
   const dispatch = useAppDispatch();
   const {
     conversations,
@@ -73,10 +75,26 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ onOpenVault }) => {
     )
     .slice(0, 6);
 
+  const activeConversation = conversations.find(
+    (c) => c.id === activeConversationId,
+  );
+
   return (
     <main className="flex-1 flex flex-col min-w-0 h-full bg-slate-50 dark:bg-slate-950 transition-colors">
-      <div className="px-3 sm:px-5 py-2.5 sm:py-3 border-b border-slate-200 bg-white/80 dark:border-slate-800 dark:bg-slate-900/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0">
+      <div className="px-3 sm:px-5 py-2.5 sm:py-3 border-b border-slate-200 bg-white/80 dark:border-slate-800 dark:bg-slate-900/40 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          {onOpenHistory && (
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 text-xs font-medium shrink-0 transition"
+              title="Open chat history"
+            >
+              <History className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>History ({conversations.length})</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() =>
@@ -95,37 +113,14 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ onOpenVault }) => {
             New Chat
           </button>
 
-          <div className="flex items-center gap-1.5">
-            {conversations.slice(0, 6).map((c) => (
-              <div
-                key={c.id}
-                className={`group inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs shrink-0 transition ${
-                  c.id === activeConversationId
-                    ? 'bg-indigo-50 border-indigo-300 text-indigo-900 dark:bg-slate-800 dark:border-slate-600 dark:text-white'
-                    : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 dark:bg-slate-900/60 dark:border-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => dispatch(selectConversation(c.id))}
-                  className="max-w-[120px] sm:max-w-[140px] truncate"
-                >
-                  {c.title}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => dispatch(deleteConversation(c.id))}
-                  className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 text-slate-400 hover:text-rose-500 dark:text-slate-500 dark:hover:text-rose-400 transition"
-                  title="Delete chat"
-                >
-                  <Trash2 className="w-3 h-3" />
-                </button>
-              </div>
-            ))}
-          </div>
+          {activeConversation && (
+            <span className="hidden sm:inline text-xs font-medium text-slate-600 dark:text-slate-300 truncate max-w-[260px] pl-1">
+              • {activeConversation.title}
+            </span>
+          )}
         </div>
 
-        <span className="self-start sm:self-auto text-[11px] text-slate-600 dark:text-slate-400 shrink-0 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
+        <span className="text-[11px] text-slate-600 dark:text-slate-400 shrink-0 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
           {scopedDocumentIds.length > 0
             ? `Scoped to ${scopedDocumentIds.length} doc(s)`
             : `Searching all ${documents.length} active doc(s)`}

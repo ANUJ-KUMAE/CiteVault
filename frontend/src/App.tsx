@@ -16,6 +16,7 @@ export const App: React.FC = () => {
   const dispatch = useAppDispatch();
   const { user, token, initializing } = useAppSelector((s) => s.auth);
   const docCount = useAppSelector((s) => s.documents.items.length);
+  const [sidebarTab, setSidebarTab] = useState<'vault' | 'history'>('vault');
   const [mobileVaultOpen, setMobileVaultOpen] = useState(false);
 
   useEffect(() => {
@@ -50,7 +51,10 @@ export const App: React.FC = () => {
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             type="button"
-            onClick={() => setMobileVaultOpen(true)}
+            onClick={() => {
+              setSidebarTab('vault');
+              setMobileVaultOpen(true);
+            }}
             className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 text-xs font-medium shrink-0 transition"
             aria-label="Open document vault"
           >
@@ -77,10 +81,21 @@ export const App: React.FC = () => {
 
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
         <DocumentSidebar
+          activeTab={sidebarTab}
+          onTabChange={setSidebarTab}
           mobileOpen={mobileVaultOpen}
           onCloseMobile={() => setMobileVaultOpen(false)}
         />
-        <ChatPanel onOpenVault={() => setMobileVaultOpen(true)} />
+        <ChatPanel
+          onOpenVault={() => {
+            setSidebarTab('vault');
+            setMobileVaultOpen(true);
+          }}
+          onOpenHistory={() => {
+            setSidebarTab('history');
+            setMobileVaultOpen(true);
+          }}
+        />
         <CitationDrawer />
       </div>
 
