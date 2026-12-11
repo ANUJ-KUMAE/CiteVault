@@ -81,6 +81,21 @@ export const login = createAsyncThunk(
   },
 );
 
+export const updateProfile = createAsyncThunk(
+  'auth/updateProfile',
+  async (payload: { name: string }, { rejectWithValue }) => {
+    try {
+      const res = await apiRequest<{ user: User }>('/auth/me', {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      return res.user;
+    } catch (err) {
+      return rejectWithValue((err as Error).message);
+    }
+  },
+);
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -137,9 +152,13 @@ const authSlice = createSlice({
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
         state.error = String(action.payload || 'Login failed');
+      })
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        state.user = action.payload;
       });
   },
 });
 
 export const { logout, clearAuthError } = authSlice.actions;
 export default authSlice.reducer;
+

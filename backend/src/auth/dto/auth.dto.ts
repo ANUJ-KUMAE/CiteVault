@@ -23,3 +23,11 @@ export class LoginDto {
   @IsNotEmpty()
   password!: string;
 }
+
+export class UpdateProfileDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  name!: string;
+}
+

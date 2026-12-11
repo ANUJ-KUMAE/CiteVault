@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { FolderOpen, LogOut, ShieldCheck } from 'lucide-react';
+import { FolderOpen, ShieldCheck } from 'lucide-react';
 import { AuthScreen } from './components/AuthScreen';
 import { ChatPanel } from './components/ChatPanel';
 import { CitationDrawer } from './components/CitationDrawer';
 import { DocumentInspectorModal } from './components/DocumentInspectorModal';
 import { DocumentSidebar } from './components/DocumentSidebar';
+import { ProfileMenu } from './components/ProfileMenu';
 import { ThemeToggle } from './components/ThemeToggle';
-import { fetchHealth, fetchMe, logout } from './store/authSlice';
+import { fetchHealth, fetchMe } from './store/authSlice';
 import { fetchConversations } from './store/chatSlice';
 import { fetchDocuments } from './store/documentsSlice';
 import { useAppDispatch, useAppSelector } from './store/store';
@@ -68,23 +69,9 @@ export const App: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-2.5 text-xs shrink-0">
-          <span className="text-slate-500 dark:text-slate-400 hidden md:inline truncate max-w-[260px]">
-            Signed in as{' '}
-            <strong className="text-slate-800 dark:text-slate-200">
-              {user.name}
-            </strong>{' '}
-            ({user.email})
-          </span>
+        <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle />
-          <button
-            type="button"
-            onClick={() => dispatch(logout())}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Sign Out</span>
-          </button>
+          <ProfileMenu />
         </div>
       </header>
 

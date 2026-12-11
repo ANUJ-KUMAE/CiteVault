@@ -75,7 +75,19 @@ export class AuthService {
     };
   }
 
+  async updateProfile(userId: string, name: string): Promise<AuthUser> {
+    const updated = await this.db.query<AuthUser>(
+      `UPDATE users
+       SET name = $1
+       WHERE id = $2
+       RETURNING id, email, name`,
+      [name.trim(), userId],
+    );
+    return updated.rows[0];
+  }
+
   private signToken(user: AuthUser): string {
     return this.jwtService.sign({ sub: user.id, email: user.email });
   }
 }
+
