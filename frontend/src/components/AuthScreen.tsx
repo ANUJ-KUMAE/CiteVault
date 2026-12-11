@@ -40,7 +40,7 @@ export const AuthScreen: React.FC = () => {
               Grounded Document Intelligence
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              ViralLens Docs
+              CiteVault
             </h1>
             <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               Upload contracts, policies, reports, and table-heavy PDFs. Ask questions in plain language and verify every claim against its exact source.

@@ -146,7 +146,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                 Ask questions grounded in your documents
               </h2>
               <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Every claim is cited to its exact document, active version, and page. If the answer isn&apos;t there, ViralLens will tell you instead of guessing.
+                Every claim is cited to its exact document, active version, and page. If the answer isn&apos;t there, CiteVault will tell you instead of guessing.
               </p>
             </div>
 

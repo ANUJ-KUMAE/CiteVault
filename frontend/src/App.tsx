@@ -65,11 +65,8 @@ export const App: React.FC = () => {
           <div className="w-7 h-7 rounded-lg bg-indigo-600 hidden sm:flex items-center justify-center shrink-0">
             <ShieldCheck className="w-4 h-4 text-white" />
           </div>
-          <span className="font-semibold text-sm text-slate-900 dark:text-white truncate">
-            ViralLens Docs
-          </span>
-          <span className="hidden md:inline-flex text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 shrink-0">
-            Grounded RAG
+          <span className="font-semibold text-sm tracking-tight text-slate-900 dark:text-white truncate">
+            CiteVault
           </span>
         </div>
 
