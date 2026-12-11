@@ -141,7 +141,9 @@ const chatSlice = createSlice({
       .addCase(createConversation.fulfilled, (state, action) => {
         state.conversations.unshift(action.payload);
         state.activeConversationId = action.payload.id;
-        state.messages = [];
+        state.messages = state.sending
+          ? state.messages.filter((m) => m.id.startsWith('temp-'))
+          : [];
         state.activeCitation = null;
       })
       .addCase(selectConversation.pending, (state) => {
@@ -168,17 +170,32 @@ const chatSlice = createSlice({
           state.activeCitation = null;
         }
       })
-      .addCase(askQuestion.pending, (state) => {
+      .addCase(askQuestion.pending, (state, action) => {
         state.sending = true;
         state.error = null;
+        state.messages.push({
+          id: `temp-${action.meta.requestId}`,
+          conversationId: action.meta.arg.conversationId || 'pending',
+          role: 'user',
+          content: action.meta.arg.question.trim(),
+          abstained: false,
+          confidenceScore: null,
+          citations: [],
+          chart: null,
+          createdAt: new Date().toISOString(),
+        });
       })
       .addCase(askQuestion.fulfilled, (state, action) => {
         state.sending = false;
         state.activeConversationId = action.payload.conversationId;
-        state.messages.push(
-          action.payload.userMessage,
-          action.payload.assistantMessage,
-        );
+        const tempId = `temp-${action.meta.requestId}`;
+        const tempIdx = state.messages.findIndex((m) => m.id === tempId);
+        if (tempIdx >= 0) {
+          state.messages[tempIdx] = action.payload.userMessage;
+        } else {
+          state.messages.push(action.payload.userMessage);
+        }
+        state.messages.push(action.payload.assistantMessage);
         const convo = state.conversations.find(
           (c) => c.id === action.payload.conversationId,
         );
@@ -192,6 +209,8 @@ const chatSlice = createSlice({
       })
       .addCase(askQuestion.rejected, (state, action) => {
         state.sending = false;
+        const tempId = `temp-${action.meta.requestId}`;
+        state.messages = state.messages.filter((m) => m.id !== tempId);
         state.error = String(action.payload || 'Failed to get answer');
       })
       .addCase(hardDeleteDocument.fulfilled, (state, action) => {
