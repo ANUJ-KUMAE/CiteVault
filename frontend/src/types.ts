@@ -88,6 +88,20 @@ export interface Citation {
   deleted?: boolean;
 }
 
+export interface ChartDataPoint {
+  label: string;
+  value: number;
+}
+
+export interface ChartSpec {
+  type: 'bar' | 'line' | 'pie';
+  title: string;
+  xLabel?: string;
+  yLabel?: string;
+  unit?: string;
+  data: ChartDataPoint[];
+}
+
 export interface Message {
   id: string;
   conversationId: string;
@@ -96,6 +110,7 @@ export interface Message {
   abstained: boolean;
   confidenceScore: number | null;
   citations: Citation[];
+  chart?: ChartSpec | null;
   createdAt: string;
 }
 
@@ -106,3 +121,4 @@ export interface Conversation {
   createdAt: string;
   updatedAt: string;
 }
+

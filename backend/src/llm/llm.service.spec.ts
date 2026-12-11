@@ -1,6 +1,8 @@
+import { ConfigService } from '@nestjs/config';
 import {
   buildDeterministicMockEmbedding,
   EMBEDDING_DIMENSION,
+  LlmService,
   normalizeAndPadVector,
 } from './llm.service';
 
@@ -37,4 +39,39 @@ describe('LlmService vector helpers', () => {
 
     expect(dot(v1, v2)).toBeGreaterThan(dot(v1, v3));
   });
+
+  it('sanitizes valid chart specs and rejects invalid or non-numeric chart payloads', () => {
+    const llm = new LlmService(new ConfigService({ LLM_PROVIDER: 'mock' }));
+
+    const valid = llm.sanitizeChartSpec({
+      type: 'bar',
+      title: 'Monthly Price by Plan',
+      unit: 'USD',
+      data: [
+        { label: 'Starter', value: '$199' },
+        { label: 'Enterprise', value: 2999 },
+      ],
+    });
+
+    expect(valid).toEqual({
+      type: 'bar',
+      title: 'Monthly Price by Plan',
+      xLabel: undefined,
+      yLabel: undefined,
+      unit: 'USD',
+      data: [
+        { label: 'Starter', value: 199 },
+        { label: 'Enterprise', value: 2999 },
+      ],
+    });
+
+    expect(
+      llm.sanitizeChartSpec({
+        type: 'radar',
+        title: 'Unsupported',
+        data: [{ label: 'A', value: 1 }],
+      }),
+    ).toBeNull();
+  });
 });
+

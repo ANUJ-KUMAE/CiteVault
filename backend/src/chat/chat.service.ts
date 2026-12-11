@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
-import { LlmService } from '../llm/llm.service';
+import { ChartSpec, LlmService } from '../llm/llm.service';
 import { RetrievalService } from '../retrieval/retrieval.service';
 
 export interface CitationDto {
@@ -26,6 +26,7 @@ export interface MessageDto {
   abstained: boolean;
   confidenceScore: number | null;
   citations: CitationDto[];
+  chart: ChartSpec | null;
   createdAt: string;
 }
 
@@ -133,9 +134,10 @@ export class ChatService {
       abstained: boolean;
       confidence_score: number | null;
       citations: CitationDto[];
+      chart: ChartSpec | null;
       created_at: Date;
     }>(
-      `SELECT id, conversation_id, role, content, abstained, confidence_score, citations, created_at
+      `SELECT id, conversation_id, role, content, abstained, confidence_score, citations, chart, created_at
        FROM messages
        WHERE conversation_id = $1 AND user_id = $2
        ORDER BY created_at ASC`,
@@ -150,6 +152,7 @@ export class ChatService {
       abstained: m.abstained,
       confidenceScore: m.confidence_score,
       citations: Array.isArray(m.citations) ? m.citations : [],
+      chart: m.chart ?? null,
       createdAt: m.created_at.toISOString(),
     }));
   }
@@ -205,6 +208,7 @@ export class ChatService {
       abstained: false,
       confidenceScore: null,
       citations: [],
+      chart: null,
       createdAt: userMsgRes.rows[0].created_at.toISOString(),
     };
 
@@ -229,6 +233,7 @@ export class ChatService {
     let abstained = false;
     let confidenceScore: number | null = null;
     let citations: CitationDto[] = [];
+    let chart: ChartSpec | null = null;
 
     if (Number(activeDocCount.rows[0]?.count || '0') === 0) {
       abstained = true;
@@ -274,7 +279,9 @@ export class ChatService {
           abstained = true;
           answerText = generated.answer;
           citations = [];
+          chart = null;
         } else {
+          chart = generated.chart ?? null;
           // Remap cited indices sequentially [1], [2], ... so there are no gaps
           const indexMap = new Map<number, number>();
           generated.citedIndices.forEach((oldIdx, pos) => {
@@ -311,9 +318,9 @@ export class ChatService {
       created_at: Date;
     }>(
       `INSERT INTO messages (
-         conversation_id, user_id, role, content, abstained, confidence_score, citations
+         conversation_id, user_id, role, content, abstained, confidence_score, citations, chart
        )
-       VALUES ($1, $2, 'assistant', $3, $4, $5, $6::jsonb)
+       VALUES ($1, $2, 'assistant', $3, $4, $5, $6::jsonb, $7::jsonb)
        RETURNING id, created_at`,
       [
         conversationId,
@@ -322,6 +329,7 @@ export class ChatService {
         abstained,
         confidenceScore,
         JSON.stringify(citations),
+        chart ? JSON.stringify(chart) : null,
       ],
     );
 
@@ -345,6 +353,7 @@ export class ChatService {
       abstained,
       confidenceScore,
       citations,
+      chart,
       createdAt: assistantMsgRes.rows[0].created_at.toISOString(),
     };
 
@@ -355,3 +364,4 @@ export class ChatService {
     };
   }
 }
+

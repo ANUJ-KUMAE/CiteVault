@@ -159,8 +159,11 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         abstained BOOLEAN NOT NULL DEFAULT false,
         confidence_score DOUBLE PRECISION NULL,
         citations JSONB NOT NULL DEFAULT '[]'::jsonb,
+        chart JSONB NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+
+      ALTER TABLE messages ADD COLUMN IF NOT EXISTS chart JSONB NULL;
 
       CREATE INDEX IF NOT EXISTS idx_documents_user ON documents(user_id);
       CREATE INDEX IF NOT EXISTS idx_versions_doc_active ON document_versions(document_id, is_active);

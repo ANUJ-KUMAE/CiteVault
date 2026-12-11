@@ -19,6 +19,7 @@ import {
   setActiveCitation,
 } from '../store/chatSlice';
 import { useAppDispatch, useAppSelector } from '../store/store';
+import { ChartCard } from './ChartCard';
 import { MarkdownContent } from './MarkdownContent';
 
 interface ChatPanelProps {
@@ -241,6 +242,10 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ onOpenVault }) => {
                     citations={msg.citations}
                     onCitationClick={(cit) => dispatch(setActiveCitation(cit))}
                   />
+
+                  {msg.chart && !msg.abstained && (
+                    <ChartCard chart={msg.chart} />
+                  )}
 
                   {msg.citations.length > 0 && (
                     <div className="pt-2 border-t border-slate-800/80 flex flex-wrap gap-1.5">

@@ -143,6 +143,12 @@ describe('ChatService & grounded abstention', () => {
         cannotAnswer: false,
         answer: 'Uptime below 99.9% grants a 10% credit [1], and termination requires 30 days notice [3].',
         citedIndices: [1, 3],
+        chart: {
+          type: 'bar' as const,
+          title: 'SLA Credits',
+          unit: '%',
+          data: [{ label: 'Growth', value: 10 }],
+        },
       })),
     };
 
@@ -159,6 +165,12 @@ describe('ChatService & grounded abstention', () => {
     });
 
     expect(res.assistantMessage.abstained).toBe(false);
+    expect(res.assistantMessage.chart).toEqual({
+      type: 'bar',
+      title: 'SLA Credits',
+      unit: '%',
+      data: [{ label: 'Growth', value: 10 }],
+    });
     expect(res.assistantMessage.content).toContain('[1]');
     expect(res.assistantMessage.content).toContain('[2]');
     expect(res.assistantMessage.content).not.toContain('[3]');
@@ -177,3 +189,4 @@ describe('ChatService & grounded abstention', () => {
     });
   });
 });
+
