@@ -184,23 +184,32 @@ export const AuthScreen: React.FC = () => {
                     CiteVault
                   </span>
                 </div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-                  {mode === 'login' ? 'Welcome back' : 'Create your account'}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5">
-                  {mode === 'login'
-                    ? 'Sign in to access your private document vault.'
-                    : 'Set up your isolated workspace in seconds.'}
-                </p>
+                <div key={mode} className="animate-auth-text">
+                  <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                    {mode === 'login' ? 'Welcome back' : 'Create your account'}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+                    {mode === 'login'
+                      ? 'Sign in to access your private document vault.'
+                      : 'Set up your isolated workspace in seconds.'}
+                  </p>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-[#070a1d]/90 rounded-full border border-slate-200 dark:border-indigo-500/25 mb-6">
+              {/* Smooth sliding pill tab switcher */}
+              <div className="relative grid grid-cols-2 p-1 bg-slate-100 dark:bg-[#070a1d]/90 rounded-full border border-slate-200 dark:border-indigo-500/25 mb-6">
+                <div
+                  aria-hidden="true"
+                  className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-white shadow-xs dark:bg-gradient-to-r dark:from-indigo-500 dark:to-violet-600 dark:shadow-md dark:shadow-indigo-600/30 transition-transform duration-300 ease-out ${
+                    mode === 'signup' ? 'translate-x-full' : 'translate-x-0'
+                  }`}
+                />
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className={`py-2 text-xs sm:text-sm font-semibold rounded-full transition ${
+                  className={`relative z-10 py-2 text-xs sm:text-sm font-semibold rounded-full transition-colors duration-200 ${
                     mode === 'login'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-gradient-to-r dark:from-indigo-500 dark:to-violet-600 dark:text-white dark:shadow-md dark:shadow-indigo-600/30'
+                      ? 'text-slate-900 dark:text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
@@ -209,9 +218,9 @@ export const AuthScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => switchMode('signup')}
-                  className={`py-2 text-xs sm:text-sm font-semibold rounded-full transition ${
+                  className={`relative z-10 py-2 text-xs sm:text-sm font-semibold rounded-full transition-colors duration-200 ${
                     mode === 'signup'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-gradient-to-r dark:from-indigo-500 dark:to-violet-600 dark:text-white dark:shadow-md dark:shadow-indigo-600/30'
+                      ? 'text-slate-900 dark:text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
@@ -219,9 +228,17 @@ export const AuthScreen: React.FC = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {mode === 'signup' && (
-                  <div>
+              <form onSubmit={handleSubmit}>
+                {/* Smooth height-animated Full Name field */}
+                <div
+                  aria-hidden={mode !== 'signup'}
+                  className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${
+                    mode === 'signup'
+                      ? 'grid-rows-[1fr] opacity-100 mb-4'
+                      : 'grid-rows-[0fr] opacity-0 mb-0 pointer-events-none'
+                  }`}
+                >
+                  <div className="overflow-hidden">
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1.5">
                       Full Name
                     </label>
@@ -229,7 +246,9 @@ export const AuthScreen: React.FC = () => {
                       <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
-                        required
+                        required={mode === 'signup'}
+                        disabled={mode !== 'signup'}
+                        tabIndex={mode === 'signup' ? 0 : -1}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Alex Rivera"
@@ -237,9 +256,9 @@ export const AuthScreen: React.FC = () => {
                       />
                     </div>
                   </div>
-                )}
+                </div>
 
-                <div>
+                <div className="mb-4">
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1.5">
                     Email Address
                   </label>
@@ -256,7 +275,7 @@ export const AuthScreen: React.FC = () => {
                   </div>
                 </div>
 
-                <div>
+                <div className="mb-4">
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1.5">
                     Password
                   </label>
@@ -287,7 +306,7 @@ export const AuthScreen: React.FC = () => {
                 </div>
 
                 {error && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-300">
+                  <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-300">
                     {error}
                   </div>
                 )}
