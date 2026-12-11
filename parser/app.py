@@ -244,3 +244,4 @@ async def parse_document(file: UploadFile = File(...)) -> Dict[str, Any]:
         raise HTTPException(status_code=422, detail=f"Failed to parse document: {exc}") from exc
 
     raise HTTPException(status_code=400, detail=f"Unsupported file extension: {ext}")
+

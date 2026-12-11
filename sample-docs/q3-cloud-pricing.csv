@@ -1,6 +1,0 @@
-SKU,Plan Name,Monthly Price USD,Included Seats,Overage Per Seat USD,Storage Limit GB,SSO Included,Dedicated Account Manager
-CLD-STR-01,Starter,199,10,18,100,No,No
-CLD-GRW-02,Growth,599,35,15,500,Yes,No
-CLD-BUS-03,Business,1299,100,12,2000,Yes,Yes
-CLD-ENT-04,Enterprise,2999,300,9,10000,Yes,Yes
-CLD-GOV-05,GovCloud Regulated,4500,300,11,10000,Yes,Yes

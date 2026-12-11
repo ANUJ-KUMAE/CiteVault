@@ -190,3 +190,4 @@ export const ChatHistoryList: React.FC<ChatHistoryListProps> = ({
     </div>
   );
 };
+

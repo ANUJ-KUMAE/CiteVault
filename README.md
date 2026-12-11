@@ -123,3 +123,4 @@ npm test
 2. **Synthesis Errors Across Contradictory Clauses:** Even when chunks are cited accurately, an LLM can misinterpret exceptions across two separate sections (e.g., general rule on p.2 vs exception on p.19) if top-K omits the exception.
 3. **Embedding Provider Drift:** Switching `LLM_PROVIDER` after uploading documents without re-embedding makes old vectors incompatible with new query vectors (lexical FTS still helps, but semantic matching degrades).
 4. **Scanned PDFs:** Users uploading image-only scans will hit the zero-text rejection until OCR is added.
+

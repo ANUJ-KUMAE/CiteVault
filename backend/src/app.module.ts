@@ -26,3 +26,4 @@ import { RetrievalModule } from './retrieval/retrieval.module';
   controllers: [HealthController],
 })
 export class AppModule {}
+

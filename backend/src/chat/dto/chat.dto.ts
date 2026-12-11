@@ -33,3 +33,4 @@ export class AskQuestionDto {
   @ArrayMaxSize(50)
   documentIds?: string[];
 }
+

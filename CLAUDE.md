@@ -21,3 +21,4 @@
 **The Mistake:** When designing the PDF extraction flow, the initial approach ran `pdfplumber` table extraction and PyMuPDF (`fitz`) page text extraction independently and concatenated their outputs. On table-heavy PDFs, every table appeared **twice** in the extracted blocks—once cleanly formatted as a Markdown table, and a second time immediately afterward as scrambled plain-text fragments from `fitz.get_text("blocks")`! That would have poisoned both embeddings and citations with duplicate/garbled rows.
 
 **How We Caught & Fixed It:** While reviewing the parser pipeline against mixed text-and-table PDF layouts, we spotted that `fitz` returns raw text inside table regions too. We updated `parser/app.py` (`extract_pdf_blocks`) to record every detected table's bounding box (`table.bbox`) and filter out overlapping PyMuPDF blocks/words using `point_in_any_bbox` and `rects_overlap` before sorting items top-to-bottom by `y0`.
+
