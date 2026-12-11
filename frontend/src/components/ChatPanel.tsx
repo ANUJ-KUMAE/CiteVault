@@ -1,6 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -21,7 +19,7 @@ import {
   setActiveCitation,
 } from '../store/chatSlice';
 import { useAppDispatch, useAppSelector } from '../store/store';
-import { Citation } from '../types';
+import { MarkdownContent } from './MarkdownContent';
 
 interface ChatPanelProps {
   onOpenVault?: () => void;
@@ -73,57 +71,6 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ onOpenVault }) => {
       d.suggestedQuestions.map((q) => ({ docTitle: d.title, question: q })),
     )
     .slice(0, 6);
-
-  const renderMessageContent = (content: string, citations: Citation[]) => {
-    if (citations.length === 0) {
-      return (
-        <div className="markdown-body text-sm text-slate-200 leading-relaxed overflow-x-auto">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
-        </div>
-      );
-    }
-
-    const linkedMarkdown = content.replace(/\[(\d+)\]/g, (_, n) => {
-      return `[\\[${n}\\]](#cite-${n})`;
-    });
-
-    return (
-      <div className="markdown-body text-sm text-slate-200 leading-relaxed overflow-x-auto">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          components={{
-            a: ({ href, children }) => {
-              if (href && href.startsWith('#cite-')) {
-                const idx = Number(href.replace('#cite-', ''));
-                const cit = citations.find((c) => c.index === idx);
-                return (
-                  <button
-                    type="button"
-                    onClick={() => cit && dispatch(setActiveCitation(cit))}
-                    className="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 text-xs font-semibold border border-indigo-400/30 align-baseline transition"
-                  >
-                    {children}
-                  </button>
-                );
-              }
-              return (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-indigo-400 underline"
-                >
-                  {children}
-                </a>
-              );
-            },
-          }}
-        >
-          {linkedMarkdown}
-        </ReactMarkdown>
-      </div>
-    );
-  };
 
   return (
     <main className="flex-1 flex flex-col min-w-0 h-full bg-slate-950">
@@ -289,7 +236,11 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ onOpenVault }) => {
                     )}
                   </div>
 
-                  {renderMessageContent(msg.content, msg.citations)}
+                  <MarkdownContent
+                    content={msg.content}
+                    citations={msg.citations}
+                    onCitationClick={(cit) => dispatch(setActiveCitation(cit))}
+                  />
 
                   {msg.citations.length > 0 && (
                     <div className="pt-2 border-t border-slate-800/80 flex flex-wrap gap-1.5">

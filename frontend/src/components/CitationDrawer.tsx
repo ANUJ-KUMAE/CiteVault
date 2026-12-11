@@ -1,9 +1,8 @@
 import React from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { BookOpen, FileText, Table, Trash2, X } from 'lucide-react';
 import { setActiveCitation } from '../store/chatSlice';
 import { useAppDispatch, useAppSelector } from '../store/store';
+import { MarkdownContent } from './MarkdownContent';
 
 export const CitationDrawer: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -78,11 +77,10 @@ export const CitationDrawer: React.FC = () => {
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
                 Exact Retrieved Passage
               </p>
-              <div className="markdown-body text-xs text-slate-200 leading-relaxed overflow-x-auto">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {citation.snippet}
-                </ReactMarkdown>
-              </div>
+              <MarkdownContent
+                content={citation.snippet}
+                className="text-xs text-slate-200 leading-relaxed"
+              />
             </div>
           )}
         </div>

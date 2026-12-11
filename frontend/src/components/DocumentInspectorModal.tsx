@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { Layers, Sparkles, Table, X } from 'lucide-react';
 import { askQuestion } from '../store/chatSlice';
 import { closeDocumentInspector } from '../store/documentsSlice';
 import { useAppDispatch, useAppSelector } from '../store/store';
+import { MarkdownContent } from './MarkdownContent';
 
 export const DocumentInspectorModal: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -208,11 +207,10 @@ export const DocumentInspectorModal: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <div className="markdown-body text-xs text-slate-200 overflow-x-auto">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {chunk.content}
-                    </ReactMarkdown>
-                  </div>
+                  <MarkdownContent
+                    content={chunk.content}
+                    className="text-xs text-slate-200 leading-relaxed"
+                  />
                 </div>
               ))}
             </div>
