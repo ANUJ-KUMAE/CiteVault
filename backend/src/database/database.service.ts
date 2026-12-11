@@ -6,6 +6,7 @@ import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(DatabaseService.name);
   private pool: Pool;
+  public hasPgVector = false;
 
   constructor(private readonly configService: ConfigService) {
     const connectionString =
@@ -44,9 +45,25 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async runMigrations(): Promise<void> {
+    const extCheck = await this.pool.query(
+      `SELECT 1 FROM pg_available_extensions WHERE name = 'vector'`,
+    );
+    this.hasPgVector = extCheck.rows.length > 0;
+
+    if (this.hasPgVector) {
+      await this.pool.query('CREATE EXTENSION IF NOT EXISTS vector;');
+    } else {
+      this.logger.warn(
+        'pgvector extension not available on this PostgreSQL instance; using float8[] embeddings with exact cosine similarity fallback.',
+      );
+    }
+
+    const embeddingColumnDef = this.hasPgVector
+      ? 'vector(1536) NOT NULL'
+      : 'DOUBLE PRECISION[] NOT NULL';
+
     await this.pool.query(`
       CREATE EXTENSION IF NOT EXISTS pgcrypto;
-      CREATE EXTENSION IF NOT EXISTS vector;
 
       CREATE TABLE IF NOT EXISTS users (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -104,7 +121,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         search_vector TSVECTOR GENERATED ALWAYS AS (
           to_tsvector('english', coalesce(section_title, '') || ' ' || content)
         ) STORED,
-        embedding vector(1536) NOT NULL,
+        embedding ${embeddingColumnDef},
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
 
@@ -134,11 +151,18 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       CREATE INDEX IF NOT EXISTS idx_versions_user_active ON document_versions(user_id, is_active, status);
       CREATE INDEX IF NOT EXISTS idx_chunks_user_version ON document_chunks(user_id, version_id);
       CREATE INDEX IF NOT EXISTS idx_chunks_search_vector ON document_chunks USING GIN (search_vector);
-      CREATE INDEX IF NOT EXISTS idx_chunks_embedding_hnsw ON document_chunks USING hnsw (embedding vector_cosine_ops);
       CREATE INDEX IF NOT EXISTS idx_conversations_user ON conversations(user_id, updated_at DESC);
       CREATE INDEX IF NOT EXISTS idx_messages_convo ON messages(conversation_id, created_at ASC);
     `);
-    this.logger.log('Database schema initialized');
+
+    if (this.hasPgVector) {
+      await this.pool.query(
+        'CREATE INDEX IF NOT EXISTS idx_chunks_embedding_hnsw ON document_chunks USING hnsw (embedding vector_cosine_ops);',
+      );
+    }
+    this.logger.log(
+      `Database schema initialized (pgvector=${this.hasPgVector})`,
+    );
   }
 
   query<T extends QueryResultRow = QueryResultRow>(
@@ -163,3 +187,4 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     }
   }
 }
+

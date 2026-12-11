@@ -386,13 +386,16 @@ export class DocumentsService {
 
       for (let i = 0; i < chunks.length; i++) {
         const chunk = chunks[i];
-        const vecLiteral = vectorToSqlLiteral(embeddings[i]);
+        const embeddingParam = this.db.hasPgVector
+          ? vectorToSqlLiteral(embeddings[i])
+          : embeddings[i];
+        const castSuffix = this.db.hasPgVector ? '$10::vector' : '$10::float8[]';
         await client.query(
           `INSERT INTO document_chunks (
              document_id, version_id, user_id, chunk_index, page_number,
              section_title, content_type, content, token_estimate, embedding
            )
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::vector)`,
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, ${castSuffix})`,
           [
             documentId,
             versionId,
@@ -403,7 +406,7 @@ export class DocumentsService {
             chunk.contentType,
             chunk.content,
             chunk.tokenEstimate,
-            vecLiteral,
+            embeddingParam,
           ],
         );
       }
@@ -498,3 +501,4 @@ export class DocumentsService {
     this.logger.log(`Hard-deleted document ${documentId} for user ${userId}`);
   }
 }
+

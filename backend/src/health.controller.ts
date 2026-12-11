@@ -22,7 +22,9 @@ export class HealthController {
     return {
       status: dbOk ? 'ok' : 'degraded',
       database: dbOk ? 'connected' : 'disconnected',
+      pgvector: this.db.hasPgVector,
       llm: this.llm.getStatus(),
     };
   }
 }
+
