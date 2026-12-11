@@ -5,6 +5,7 @@ import { ChatPanel } from './components/ChatPanel';
 import { CitationDrawer } from './components/CitationDrawer';
 import { DocumentInspectorModal } from './components/DocumentInspectorModal';
 import { DocumentSidebar } from './components/DocumentSidebar';
+import { ThemeToggle } from './components/ThemeToggle';
 import { fetchHealth, fetchMe, logout } from './store/authSlice';
 import { fetchConversations } from './store/chatSlice';
 import { fetchDocuments } from './store/documentsSlice';
@@ -32,7 +33,7 @@ export const App: React.FC = () => {
 
   if (initializing) {
     return (
-      <div className="min-h-[100dvh] bg-slate-950 text-slate-300 flex items-center justify-center text-sm">
+      <div className="min-h-[100dvh] bg-slate-50 text-slate-600 dark:bg-slate-950 dark:text-slate-300 flex items-center justify-center text-sm">
         Restoring private workspace...
       </div>
     );
@@ -43,41 +44,46 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="h-[100dvh] flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
-      <header className="px-3 sm:px-5 py-2.5 border-b border-slate-800 bg-slate-900 flex items-center justify-between gap-2 shrink-0">
+    <div className="h-[100dvh] flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 overflow-hidden transition-colors">
+      <header className="px-3 sm:px-5 py-2.5 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileVaultOpen(true)}
-            className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 shrink-0 transition"
+            className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 text-xs font-medium shrink-0 transition"
             aria-label="Open document vault"
           >
-            <FolderOpen className="w-3.5 h-3.5 text-indigo-400" />
+            <FolderOpen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             <span>Docs ({docCount})</span>
           </button>
 
           <div className="w-7 h-7 rounded-lg bg-indigo-600 hidden sm:flex items-center justify-center shrink-0">
             <ShieldCheck className="w-4 h-4 text-white" />
           </div>
-          <span className="font-semibold text-sm text-white truncate">
+          <span className="font-semibold text-sm text-slate-900 dark:text-white truncate">
             ViralLens Docs
           </span>
-          <span className="hidden md:inline-flex text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 shrink-0">
+          <span className="hidden md:inline-flex text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 shrink-0">
             Grounded RAG
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 text-xs shrink-0">
-          <span className="text-slate-400 hidden md:inline truncate max-w-[260px]">
-            Signed in as <strong className="text-slate-200">{user.name}</strong> ({user.email})
+        <div className="flex items-center gap-2 sm:gap-2.5 text-xs shrink-0">
+          <span className="text-slate-500 dark:text-slate-400 hidden md:inline truncate max-w-[260px]">
+            Signed in as{' '}
+            <strong className="text-slate-800 dark:text-slate-200">
+              {user.name}
+            </strong>{' '}
+            ({user.email})
           </span>
+          <ThemeToggle />
           <button
             type="button"
             onClick={() => dispatch(logout())}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden xs:inline sm:inline">Sign Out</span>
+            <span className="hidden sm:inline">Sign Out</span>
           </button>
         </div>
       </header>

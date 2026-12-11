@@ -14,7 +14,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
   content,
   citations = [],
   onCitationClick,
-  className = 'text-sm text-slate-200 leading-relaxed',
+  className = 'text-sm text-slate-800 dark:text-slate-200 leading-relaxed',
 }) => {
   const hasCitations = citations.length > 0 && Boolean(onCitationClick);
   const rendered = hasCitations
@@ -39,7 +39,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
                 <button
                   type="button"
                   onClick={() => cit && onCitationClick?.(cit)}
-                  className="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 text-xs font-semibold border border-indigo-400/30 align-baseline transition"
+                  className="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/40 dark:text-indigo-300 dark:border-indigo-400/30 text-xs font-semibold align-baseline transition"
                 >
                   {children}
                 </button>
@@ -50,7 +50,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className="text-indigo-400 underline break-all"
+                className="text-indigo-600 dark:text-indigo-400 underline break-all"
               >
                 {children}
               </a>

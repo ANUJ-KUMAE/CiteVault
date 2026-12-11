@@ -65,7 +65,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-950/70 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-xs lg:hidden"
           onClick={onCloseMobile}
         />
       )}
@@ -73,11 +73,11 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
       <aside
         className={`${
           mobileOpen ? 'fixed inset-y-0 left-0 z-40 flex' : 'hidden'
-        } lg:static lg:flex w-[86vw] max-w-xs lg:w-72 xl:w-80 shrink-0 border-r border-slate-800 bg-slate-900 lg:bg-slate-900/70 flex-col h-full shadow-2xl lg:shadow-none`}
+        } lg:static lg:flex w-[86vw] max-w-xs lg:w-72 xl:w-80 shrink-0 border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/70 flex-col h-full shadow-2xl lg:shadow-none`}
       >
-        <div className="p-4 border-b border-slate-800">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between mb-3 gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Private Vault ({items.length})
             </h2>
             <div className="flex items-center gap-2">
@@ -85,7 +85,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => dispatch(clearDocumentScope())}
-                  className="text-xs text-indigo-400 hover:text-indigo-300"
+                  className="text-xs text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
                 >
                   Clear scope ({scopedDocumentIds.length})
                 </button>
@@ -94,7 +94,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                 <button
                   type="button"
                   onClick={onCloseMobile}
-                  className="lg:hidden p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800"
+                  className="lg:hidden p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800"
                   aria-label="Close document vault"
                 >
                   <X className="w-4 h-4" />
@@ -117,8 +117,8 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
             onClick={() => mainUploadRef.current?.click()}
             className={`cursor-pointer rounded-xl border-2 border-dashed p-3.5 sm:p-4 text-center transition ${
               dragActive
-                ? 'border-indigo-400 bg-indigo-500/10'
-                : 'border-slate-700 hover:border-slate-500 bg-slate-950/50'
+                ? 'border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-500/10'
+                : 'border-slate-300 hover:border-indigo-400 bg-slate-50 dark:border-slate-700 dark:hover:border-slate-500 dark:bg-slate-950/50'
             }`}
           >
             <input
@@ -140,14 +140,14 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
               onChange={(e) => void handleVersionFile(e.target.files)}
             />
             {uploading ? (
-              <div className="flex items-center justify-center gap-2 text-indigo-300 text-xs font-medium py-1">
+              <div className="flex items-center justify-center gap-2 text-indigo-600 dark:text-indigo-300 text-xs font-medium py-1">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Parsing tables & indexing...
+                Parsing tables &amp; indexing...
               </div>
             ) : (
               <div className="space-y-1">
-                <Upload className="w-5 h-5 mx-auto text-indigo-400" />
-                <p className="text-xs font-medium text-slate-200">
+                <Upload className="w-5 h-5 mx-auto text-indigo-600 dark:text-indigo-400" />
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
                   Drop files or tap to upload
                 </p>
                 <p className="text-[11px] text-slate-500">
@@ -158,12 +158,12 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
           </div>
 
           {notice && (
-            <div className="mt-2.5 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 flex justify-between gap-2">
+            <div className="mt-2.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300 text-[11px] flex justify-between gap-2">
               <span>{notice}</span>
               <button
                 type="button"
                 onClick={() => dispatch(clearDocumentAlerts())}
-                className="text-emerald-400 hover:text-white shrink-0"
+                className="text-emerald-600 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-white shrink-0"
               >
                 ×
               </button>
@@ -171,12 +171,12 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
           )}
 
           {error && (
-            <div className="mt-2.5 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-300 flex justify-between gap-2">
+            <div className="mt-2.5 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-300 text-[11px] flex justify-between gap-2">
               <span>{error}</span>
               <button
                 type="button"
                 onClick={() => dispatch(clearDocumentAlerts())}
-                className="text-rose-400 hover:text-white shrink-0"
+                className="text-rose-600 hover:text-rose-900 dark:text-rose-400 dark:hover:text-white shrink-0"
               >
                 ×
               </button>
@@ -203,8 +203,8 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                   key={doc.id}
                   className={`rounded-xl border p-3 transition ${
                     isScoped
-                      ? 'bg-indigo-950/30 border-indigo-500/50'
-                      : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                      ? 'bg-indigo-50/70 border-indigo-300 dark:bg-indigo-950/30 dark:border-indigo-500/50'
+                      : 'bg-slate-50/70 border-slate-200 hover:border-slate-300 dark:bg-slate-950/60 dark:border-slate-800 dark:hover:border-slate-700'
                   }`}
                 >
                   <div className="flex items-start gap-2">
@@ -212,10 +212,10 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                       type="button"
                       title="Filter chat to selected documents"
                       onClick={() => dispatch(toggleDocumentScope(doc.id))}
-                      className="mt-0.5 text-slate-400 hover:text-indigo-400 shrink-0"
+                      className="mt-0.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 shrink-0"
                     >
                       {isScoped ? (
-                        <CheckSquare className="w-4 h-4 text-indigo-400" />
+                        <CheckSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                       ) : (
                         <Square className="w-4 h-4" />
                       )}
@@ -225,15 +225,15 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                       <div className="flex items-center gap-1.5">
                         <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <p
-                          className="text-xs font-semibold text-slate-100 truncate"
+                          className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate"
                           title={doc.title}
                         >
                           {doc.title}
                         </p>
                       </div>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-medium">
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 font-medium">
                           v{doc.versionNumber} active
                         </span>
                         <span>{doc.pageCount}p</span>
@@ -244,14 +244,14 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                       </div>
 
                       {doc.summary && (
-                        <p className="mt-2 text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                        <p className="mt-2 text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                           {doc.summary}
                         </p>
                       )}
 
                       {confirmingDelete ? (
-                        <div className="mt-2.5 p-2 rounded-lg bg-rose-950/50 border border-rose-500/40 text-[11px] space-y-2">
-                          <p className="text-rose-200">
+                        <div className="mt-2.5 p-2 rounded-lg bg-rose-50 border border-rose-200 dark:bg-rose-950/50 dark:border-rose-500/40 text-[11px] space-y-2">
+                          <p className="text-rose-700 dark:text-rose-200">
                             Permanently delete file, all versions, vectors &amp; citations?
                           </p>
                           <div className="flex flex-wrap gap-2">
@@ -268,7 +268,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+                              className="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-300"
                             >
                               Cancel
                             </button>
@@ -282,7 +282,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                               void dispatch(fetchDocumentDetail(doc.id));
                               onCloseMobile?.();
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 text-[11px] transition"
                           >
                             <Eye className="w-3 h-3" />
                             Inspect
@@ -293,7 +293,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                               setVersionTargetId(doc.id);
                               versionUploadRef.current?.click();
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-200 text-[11px] transition"
                             title="Upload a newer version (deactivates previous)"
                           >
                             <History className="w-3 h-3" />
@@ -302,7 +302,7 @@ export const DocumentSidebar: React.FC<DocumentSidebarProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(doc.id)}
-                            className="ml-auto p-1 rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                            className="ml-auto p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-500 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition"
                             title="Permanently delete document"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

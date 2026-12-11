@@ -15,9 +15,21 @@ import {
   YAxis,
 } from 'recharts';
 import { BarChart3, LineChart as LineIcon, PieChart as PieIcon } from 'lucide-react';
+import { useAppSelector } from '../store/store';
 import { ChartSpec } from '../types';
 
 const CHART_COLORS = [
+  '#4f46e5',
+  '#059669',
+  '#d97706',
+  '#0284c7',
+  '#db2777',
+  '#7c3aed',
+  '#e11d48',
+  '#0d9488',
+];
+
+const CHART_COLORS_DARK = [
   '#818cf8',
   '#34d399',
   '#fbbf24',
@@ -36,6 +48,19 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
   const [chartType, setChartType] = useState<'bar' | 'line' | 'pie'>(
     chart.type,
   );
+  const themeMode = useAppSelector((s) => s.theme.mode);
+  const isDark = themeMode === 'dark';
+
+  const palette = isDark ? CHART_COLORS_DARK : CHART_COLORS;
+  const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
+  const tickColor = isDark ? '#94a3b8' : '#475569';
+  const tooltipStyle = {
+    backgroundColor: isDark ? '#0f172a' : '#ffffff',
+    borderColor: isDark ? '#334155' : '#cbd5e1',
+    borderRadius: '0.5rem',
+    fontSize: '12px',
+    color: isDark ? '#f8fafc' : '#0f172a',
+  };
 
   const formatValue = (val: number | string) => {
     const num = Number(val);
@@ -47,29 +72,33 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
     label.length > 14 ? `${label.slice(0, 12)}…` : label;
 
   return (
-    <div className="rounded-xl border border-slate-700/80 bg-slate-950/80 p-3.5 sm:p-4 space-y-3">
+    <div className="rounded-xl border border-slate-200 bg-slate-50/80 dark:border-slate-700/80 dark:bg-slate-950/80 p-3.5 sm:p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="text-xs sm:text-sm font-semibold text-slate-100">
+          <h4 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
             {chart.title}
           </h4>
           {(chart.xLabel || chart.yLabel || chart.unit) && (
-            <p className="text-[11px] text-slate-400">
-              {[chart.yLabel, chart.xLabel && `by ${chart.xLabel}`, chart.unit && `(${chart.unit})`]
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {[
+                chart.yLabel,
+                chart.xLabel && `by ${chart.xLabel}`,
+                chart.unit && `(${chart.unit})`,
+              ]
                 .filter(Boolean)
                 .join(' • ')}
             </p>
           )}
         </div>
 
-        <div className="inline-flex rounded-lg bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+        <div className="inline-flex rounded-lg bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800 p-0.5 text-[11px]">
           <button
             type="button"
             onClick={() => setChartType('bar')}
             className={`inline-flex items-center gap-1 px-2 py-1 rounded-md transition ${
               chartType === 'bar'
                 ? 'bg-indigo-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             <BarChart3 className="w-3 h-3" />
@@ -81,7 +110,7 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
             className={`inline-flex items-center gap-1 px-2 py-1 rounded-md transition ${
               chartType === 'line'
                 ? 'bg-indigo-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             <LineIcon className="w-3 h-3" />
@@ -93,7 +122,7 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
             className={`inline-flex items-center gap-1 px-2 py-1 rounded-md transition ${
               chartType === 'pie'
                 ? 'bg-indigo-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             <PieIcon className="w-3 h-3" />
@@ -118,34 +147,28 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
                 data={chart.data}
                 margin={{ top: 8, right: 12, left: 4, bottom: 20 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#94a3b8', fontSize: 11 }}
+                  tick={{ fill: tickColor, fontSize: 11 }}
                   tickFormatter={truncateLabel}
                   interval={0}
                   angle={chart.data.length > 4 ? -20 : 0}
                   textAnchor={chart.data.length > 4 ? 'end' : 'middle'}
                 />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} width={52} />
+                <YAxis tick={{ fill: tickColor, fontSize: 11 }} width={52} />
                 <Tooltip
                   formatter={(value) => [
                     formatValue(value as number | string),
                     chart.yLabel || 'Value',
                   ]}
-                  contentStyle={{
-                    backgroundColor: '#0f172a',
-                    borderColor: '#334155',
-                    borderRadius: '0.5rem',
-                    fontSize: '12px',
-                    color: '#f8fafc',
-                  }}
+                  contentStyle={tooltipStyle}
                 />
                 <Bar dataKey="value" radius={[6, 6, 0, 0]}>
                   {chart.data.map((_, idx) => (
                     <Cell
                       key={`bar-${idx}`}
-                      fill={CHART_COLORS[idx % CHART_COLORS.length]}
+                      fill={palette[idx % palette.length]}
                     />
                   ))}
                 </Bar>
@@ -155,35 +178,29 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
                 data={chart.data}
                 margin={{ top: 8, right: 12, left: 4, bottom: 20 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#94a3b8', fontSize: 11 }}
+                  tick={{ fill: tickColor, fontSize: 11 }}
                   tickFormatter={truncateLabel}
                   interval={0}
                   angle={chart.data.length > 4 ? -20 : 0}
                   textAnchor={chart.data.length > 4 ? 'end' : 'middle'}
                 />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} width={52} />
+                <YAxis tick={{ fill: tickColor, fontSize: 11 }} width={52} />
                 <Tooltip
                   formatter={(value) => [
                     formatValue(value as number | string),
                     chart.yLabel || 'Value',
                   ]}
-                  contentStyle={{
-                    backgroundColor: '#0f172a',
-                    borderColor: '#334155',
-                    borderRadius: '0.5rem',
-                    fontSize: '12px',
-                    color: '#f8fafc',
-                  }}
+                  contentStyle={tooltipStyle}
                 />
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke="#818cf8"
+                  stroke={palette[0]}
                   strokeWidth={2.5}
-                  dot={{ r: 4, fill: '#34d399' }}
+                  dot={{ r: 4, fill: palette[1] }}
                   activeDot={{ r: 6 }}
                 />
               </LineChart>
@@ -194,17 +211,9 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
                     formatValue(value as number | string),
                     chart.yLabel || 'Value',
                   ]}
-                  contentStyle={{
-                    backgroundColor: '#0f172a',
-                    borderColor: '#334155',
-                    borderRadius: '0.5rem',
-                    fontSize: '12px',
-                    color: '#f8fafc',
-                  }}
+                  contentStyle={tooltipStyle}
                 />
-                <Legend
-                  wrapperStyle={{ fontSize: '11px', color: '#cbd5e1' }}
-                />
+                <Legend wrapperStyle={{ fontSize: '11px', color: tickColor }} />
                 <Pie
                   data={chart.data}
                   dataKey="value"
@@ -217,7 +226,7 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
                   {chart.data.map((_, idx) => (
                     <Cell
                       key={`pie-${idx}`}
-                      fill={CHART_COLORS[idx % CHART_COLORS.length]}
+                      fill={palette[idx % palette.length]}
                     />
                   ))}
                 </Pie>
@@ -229,4 +238,3 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
     </div>
   );
 };
-
