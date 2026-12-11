@@ -83,7 +83,7 @@ export class ParserService {
       const pageBlocks: ParsedBlock[] = [];
       let pageCounter = 0;
 
-      const parsed = await pdfParse(buffer, {
+      const parsed = await pdfParse(new Uint8Array(buffer), {
         pagerender: async (pageData: {
           getTextContent: () => Promise<{
             items: Array<{ str: string; transform: number[] }>;
@@ -218,3 +218,4 @@ export class ParserService {
     return cells;
   }
 }
+
