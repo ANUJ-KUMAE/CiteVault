@@ -9,10 +9,26 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   public hasPgVector = false;
 
   constructor(private readonly configService: ConfigService) {
-    const connectionString =
-      this.configService.get<string>('DATABASE_URL') ||
-      'postgresql://virallens:virallens_dev_password@localhost:5432/virallens';
-    this.pool = new Pool({ connectionString });
+    const dbHost = this.configService.get<string>('DB_HOST')?.trim();
+    if (dbHost) {
+      const sslEnabled =
+        (this.configService.get<string>('DB_SSL') || 'false').toLowerCase() ===
+        'true';
+      this.pool = new Pool({
+        host: dbHost,
+        port: Number(this.configService.get<string>('DB_PORT') || '5432'),
+        user: this.configService.get<string>('DB_USER') || 'postgres',
+        password: this.configService.get<string>('DB_PASSWORD') || '',
+        database: this.configService.get<string>('DB_NAME') || 'virallens',
+        ssl: sslEnabled ? { rejectUnauthorized: false } : false,
+        max: Number(this.configService.get<string>('DB_POOL_MAX') || '10'),
+      });
+    } else {
+      const connectionString =
+        this.configService.get<string>('DATABASE_URL') ||
+        'postgresql://virallens:virallens_dev_password@localhost:5432/virallens';
+      this.pool = new Pool({ connectionString });
+    }
   }
 
   async onModuleInit(): Promise<void> {
