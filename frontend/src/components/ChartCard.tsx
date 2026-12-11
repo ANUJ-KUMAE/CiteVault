@@ -61,6 +61,14 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
     fontSize: '12px',
     color: isDark ? '#f8fafc' : '#0f172a',
   };
+  const tooltipItemStyle = {
+    color: isDark ? '#f8fafc' : '#0f172a',
+  };
+  const tooltipLabelStyle = {
+    color: isDark ? '#cbd5e1' : '#334155',
+    fontWeight: 600,
+    marginBottom: '2px',
+  };
 
   const formatValue = (val: number | string) => {
     const num = Number(val);
@@ -163,6 +171,8 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
                     chart.yLabel || 'Value',
                   ]}
                   contentStyle={tooltipStyle}
+                  itemStyle={tooltipItemStyle}
+                  labelStyle={tooltipLabelStyle}
                 />
                 <Bar dataKey="value" radius={[6, 6, 0, 0]}>
                   {chart.data.map((_, idx) => (
@@ -194,6 +204,8 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
                     chart.yLabel || 'Value',
                   ]}
                   contentStyle={tooltipStyle}
+                  itemStyle={tooltipItemStyle}
+                  labelStyle={tooltipLabelStyle}
                 />
                 <Line
                   type="monotone"
@@ -207,11 +219,13 @@ export const ChartCard: React.FC<ChartCardProps> = ({ chart }) => {
             ) : (
               <PieChart>
                 <Tooltip
-                  formatter={(value) => [
+                  formatter={(value, name) => [
                     formatValue(value as number | string),
-                    chart.yLabel || 'Value',
+                    String(name || chart.yLabel || 'Value'),
                   ]}
                   contentStyle={tooltipStyle}
+                  itemStyle={tooltipItemStyle}
+                  labelStyle={tooltipLabelStyle}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', color: tickColor }} />
                 <Pie
