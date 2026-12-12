@@ -1,6 +1,6 @@
-# ViralLens — Grounded Document Q&A (RAG)
+# CiteVault (ViralLens Take-Home) — Grounded Document Q&A (RAG)
 
-A full-stack, multi-user **Chat With Your Documents** application built from scratch with **React + Redux Toolkit + TypeScript + Tailwind CSS**, **NestJS (Express) + TypeScript**, **PostgreSQL + `pgvector`**, and a **table-aware PDF/DOCX parser**.
+A full-stack, multi-user **Chat With Your Documents** application built from scratch with **React + Redux Toolkit + TypeScript + Tailwind CSS**, **NestJS (Express) + TypeScript**, **PostgreSQL (+ `pgvector` with automatic `float8[]` cosine fallback)**, and a **table-aware PDF/DOCX parser**.
 
 ---
 
@@ -22,26 +22,82 @@ docker compose up --build
 
 ---
 
-## Local Development (Without Docker for App Servers)
+## Option 2: Run Locally (Without Docker)
 
-If you prefer running Postgres + Parser in Docker and developing Backend/Frontend locally:
+Because `.env` files are excluded from Git (for security), follow these exact steps to connect the backend to your local PostgreSQL database and run everything locally.
+
+### Step 1 — Create Your Local PostgreSQL Database
+Create an empty database named `virallens` in your local PostgreSQL (via **pgAdmin** or **psql**):
 
 ```bash
-docker compose up -d postgres parser
+psql -U postgres -c "CREATE DATABASE virallens;"
 ```
 
+> **Note:** You do **not** need to run SQL migrations manually or install `pgvector` on Windows. On startup, the backend automatically creates all tables (`users`, `documents`, `document_versions`, `document_chunks`, `conversations`, `messages`) and falls back to `DOUBLE PRECISION[]` cosine similarity if `pgvector` is not installed.
+
+### Step 2 — Create `backend/.env`
+Create a file at `backend/.env` (you can copy `.env.example` as a starting point) and add your local database credentials, a random `JWT_SECRET`, and your LLM API key:
+
+```env
+# Local PostgreSQL connection (matches your local DB)
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=your_postgres_password
+DB_NAME=virallens
+DB_SSL=false
+DB_POOL_MAX=10
+
+# Auth
+JWT_SECRET=replace-with-a-long-random-secret
+JWT_EXPIRES_IN=7d
+
+# Choose ONE LLM provider: "gemini" | "openai" | "openai-compatible"
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_CHAT_MODEL=gemini-3.5-flash
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
+
+# Or if using OpenAI instead:
+# LLM_PROVIDER=openai
+# OPENAI_API_KEY=sk-your-openai-key
+# OPENAI_CHAT_MODEL=gpt-4o-mini
+# OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+
+# Server & Frontend CORS
+PORT=3001
+CORS_ORIGIN=http://localhost:5173
+PARSER_URL=http://localhost:8001
+UPLOAD_DIR=./uploads
+MAX_FILE_SIZE_MB=25
+```
+
+> **Tip:** If you prefer running Postgres + the Python parser in Docker and only Node locally, run `docker compose up -d postgres parser` and set `DATABASE_URL=postgresql://virallens:virallens_dev_password@localhost:5432/virallens` instead of `DB_HOST`.
+
+### Step 3 — Start Backend & Verify DB Connection
 ```bash
 # Terminal 1 — Backend (http://localhost:3001/api)
 cd backend
 npm install
 npm run start:dev
 ```
+Verify the database and LLM connection by opening **http://localhost:3001/api/health** in your browser — you should see `"database": "connected"` and `"configured": true`.
 
+### Step 4 — Start Frontend
 ```bash
 # Terminal 2 — Frontend (http://localhost:5173)
 cd frontend
 npm install
 npm run dev
+```
+Open **http://localhost:5173**, create an account, and upload files (you can use the ready-made test files in `sample-docs/`).
+
+### Step 5 — (Optional) Python Table Parser & Unit Tests
+Without the Python parser running locally, the backend automatically uses its built-in Node parser (`pdf-parse`, `mammoth`, CSV/MD/TXT). To run the Python table-aware PDF parser locally as well:
+
+```bash
+pip install -r parser/requirements.txt
+cd parser && uvicorn app:app --port 8001
 ```
 
 Run backend unit tests:
